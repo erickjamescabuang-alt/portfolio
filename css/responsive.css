@@ -1,0 +1,64 @@
+/* ── 1200px ─────────────────────────────────────── */
+@media(max-width:1200px){
+  .fb-row{grid-template-columns:repeat(4,1fr)}
+  .yt-row{grid-template-columns:repeat(3,1fr)}
+  .indigenews-row{grid-template-columns:repeat(2,1fr)}
+}
+
+/* ── 900px ──────────────────────────────────────── */
+@media(max-width:900px){
+  nav{padding:.85rem 1.5rem}
+  .nav-links{display:none}
+  .nav-hamburger{display:flex}
+
+  .hero{grid-template-columns:1fr}
+  .hero-right{display:none}
+  .hero-left{padding:6rem 1.5rem 3.5rem}
+
+  .sec{padding:3.5rem 1.5rem}
+  .metrics-section{padding:2rem 1.5rem}
+  .sec-inner-pad{padding-left:1.5rem;padding-right:1.5rem}
+
+  /* About: stack vertically */
+  .about-layout{grid-template-columns:1fr;min-height:auto}
+  .about-photo-col{height:55vw;min-height:280px;position:relative}
+  .about-photo-fade{background:linear-gradient(to bottom,transparent 50%,var(--navy-2) 100%)}
+  .about-text-col{padding:2.5rem 1.5rem 3rem}
+
+  /* Photography: 2-col */
+  .photo-mosaic{grid-template-columns:repeat(2,1fr)}
+  .pm-r1c1,.pm-r1c2,.pm-r1c3{grid-column:auto;aspect-ratio:4/3}
+  .pm-r23c1{grid-row:auto;aspect-ratio:4/3}
+  .pm-r4{grid-column:auto}
+
+  /* Design: 2-col */
+  .sc-row{grid-template-columns:repeat(2,1fr)}
+
+  /* YouTube: 2-col */
+  .yt-row{grid-template-columns:repeat(2,1fr)}
+
+  /* Publications */
+  .pub-featured-row{grid-template-columns:1fr 1fr}
+  .pub-archive-strip{flex-direction:column;align-items:flex-start;padding:1.75rem 1.5rem}
+  .indigenews-row{grid-template-columns:repeat(2,1fr)}
+  .pub-mockup-wrap{padding:2rem 1.5rem 0}
+  .indigenews-card{padding:1.5rem 1.25rem 0}
+
+  /* Reels: 3-col */
+  .fb-row{grid-template-columns:repeat(3,1fr)}
+
+  footer{padding:2rem 1.5rem;flex-direction:column;align-items:flex-start}
+  .footer-links{flex-wrap:wrap;gap:1rem}
+}
+
+/* ── 480px ──────────────────────────────────────── */
+@media(max-width:480px){
+  .photo-mosaic{grid-template-columns:1fr}
+  .pm-r23c1{aspect-ratio:4/3}
+  .sc-row{grid-template-columns:1fr}
+  .yt-row{grid-template-columns:1fr}
+  .pub-featured-row{grid-template-columns:1fr}
+  .indigenews-row{grid-template-columns:1fr}
+  .fb-row{grid-template-columns:repeat(2,1fr)}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+}
