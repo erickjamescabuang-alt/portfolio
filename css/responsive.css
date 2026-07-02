@@ -7,7 +7,13 @@
 
 /* ── 900px ──────────────────────────────────────── */
 @media(max-width:900px){
-  nav{padding:.85rem 1.5rem}
+  /* Disclaimer: shrink to fit one line so its height stays constant —
+     this is what keeps the nav directly underneath it, no seam/gap. */
+  .disclaimer{padding:.5rem 1.25rem}
+  .disclaimer p{font-size:.52rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.08em}
+
+  nav{padding:.7rem 1.25rem}
+  .nav-logo{font-size:.58rem;white-space:nowrap}
   .nav-links{display:none}
   .nav-hamburger{display:flex}
 
@@ -25,11 +31,12 @@
   .about-photo-fade{background:linear-gradient(to bottom,transparent 50%,var(--navy-2) 100%)}
   .about-text-col{padding:2.5rem 1.5rem 3rem}
 
-  /* Photography: 2-col */
-  .photo-mosaic{grid-template-columns:repeat(2,1fr)}
-  .pm-r1c1,.pm-r1c2,.pm-r1c3{grid-column:auto;aspect-ratio:4/3}
-  .pm-r23c1{grid-row:auto;aspect-ratio:4/3}
-  .pm-r4{grid-column:auto}
+  /* Photography: 2-col — reset every desktop-only span/placement so
+     nothing gets forced into an aspect ratio that crops the subject. */
+  .photo-mosaic{grid-template-columns:repeat(2,1fr);grid-auto-flow:row dense}
+  .pm-item{aspect-ratio:4/3}
+  .pm-r2a{grid-column:1;grid-row:span 2;aspect-ratio:unset}
+  .pm-r4a{grid-column:auto}
 
   /* Design: 2-col */
   .sc-row{grid-template-columns:repeat(2,1fr)}
@@ -47,14 +54,25 @@
   /* Reels: 3-col */
   .fb-row{grid-template-columns:repeat(3,1fr)}
 
+  .sec-cta{padding:3.5rem 1.5rem}
+
   footer{padding:2rem 1.5rem;flex-direction:column;align-items:flex-start}
   .footer-links{flex-wrap:wrap;gap:1rem}
 }
 
 /* ── 480px ──────────────────────────────────────── */
 @media(max-width:480px){
+  .disclaimer{padding:.45rem 1rem}
+  .disclaimer p{font-size:.46rem}
+  nav{padding:.6rem 1rem}
+  .nav-logo{font-size:.52rem}
+
+  /* Photography: single column — every image gets its native 4:3 crop,
+     nothing spans rows or gets squeezed into a taller box than it needs. */
   .photo-mosaic{grid-template-columns:1fr}
-  .pm-r23c1{aspect-ratio:4/3}
+  .pm-item{aspect-ratio:4/3!important}
+  .pm-r2a{grid-column:auto;grid-row:auto}
+
   .sc-row{grid-template-columns:1fr}
   .yt-row{grid-template-columns:1fr}
   .pub-featured-row{grid-template-columns:1fr}

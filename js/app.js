@@ -3,5 +3,6 @@ function initApp() {
   initNavigation();
   initRevealObserver();
   initMobileMenu();
+  initStatCounters();
 }
 document.addEventListener('DOMContentLoaded', initApp);
