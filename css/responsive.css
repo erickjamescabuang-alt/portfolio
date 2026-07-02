@@ -31,12 +31,8 @@
   .about-photo-fade{background:linear-gradient(to bottom,transparent 50%,var(--navy-2) 100%)}
   .about-text-col{padding:2.5rem 1.5rem 3rem}
 
-  /* Photography: 2-col — reset every desktop-only span/placement so
-     nothing gets forced into an aspect ratio that crops the subject. */
-  .photo-mosaic{grid-template-columns:repeat(2,1fr);grid-auto-flow:row dense}
-  .pm-item{aspect-ratio:4/3}
-  .pm-r2a{grid-column:1;grid-row:span 2;aspect-ratio:unset}
-  .pm-r4a{grid-column:auto}
+  /* Photography: even 2-col grid, same 4:3 tiles as desktop */
+  .photo-mosaic{grid-template-columns:repeat(2,1fr)}
 
   /* Design: 2-col */
   .sc-row{grid-template-columns:repeat(2,1fr)}
@@ -67,11 +63,8 @@
   nav{padding:.6rem 1rem}
   .nav-logo{font-size:.52rem}
 
-  /* Photography: single column — every image gets its native 4:3 crop,
-     nothing spans rows or gets squeezed into a taller box than it needs. */
+  /* Photography: single column — every image keeps its even 4:3 crop */
   .photo-mosaic{grid-template-columns:1fr}
-  .pm-item{aspect-ratio:4/3!important}
-  .pm-r2a{grid-column:auto;grid-row:auto}
 
   .sc-row{grid-template-columns:1fr}
   .yt-row{grid-template-columns:1fr}
