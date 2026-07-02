@@ -350,7 +350,6 @@ footer{padding:2.5rem 3.5rem;border-top:1px solid var(--border);display:flex;jus
 :root {
   /* ── Mockup geometry ──────────────────────────────── */
   --mock-radius:        3px;          /* rounded paper corners — subtle, not UI-card */
-  --mock-spine-w:       6px;          /* visible paper thickness on left edge */
   --mock-edge-h:        4px;          /* thin top paper edge */
   --mock-tilt:          -2deg;        /* slight resting angle — under 10° per spec */
 
@@ -360,7 +359,6 @@ footer{padding:2.5rem 3.5rem;border-top:1px solid var(--border);display:flex;jus
 
   /* ── Paper colours (warm, matte, slightly cream) ──── */
   --paper-edge-top:     rgba(255,252,245,0.70);   /* lit top edge */
-  --paper-spine:        rgba(200,190,175,0.55);   /* side thickness in shadow */
   --paper-glow:         rgba(184,150,90,0.07);    /* warm ambient behind piece */
   --paper-sheen:        linear-gradient(
                           135deg,
@@ -409,21 +407,6 @@ footer{padding:2.5rem 3.5rem;border-top:1px solid var(--border);display:flex;jus
   border-radius: 50%;
   pointer-events: none;
   z-index: 0;
-}
-
-/* ── Left spine — paper thickness ─────────────────────────── */
-/* Previously faked with rotateY() inside the perspective context we just
-   removed; a flat offset strip reads the same at this scale for free. */
-.pub-spine {
-  position: absolute;
-  top: var(--mock-radius);
-  left: calc(-1 * var(--mock-spine-w));
-  width: var(--mock-spine-w);
-  bottom: var(--mock-radius);
-  background: var(--paper-spine);
-  border-radius: var(--mock-radius) 0 0 var(--mock-radius);
-  z-index: 1;
-  pointer-events: none;
 }
 
 /* ── Main face ─────────────────────────────────────────────── */
@@ -536,7 +519,6 @@ footer{padding:2.5rem 3.5rem;border-top:1px solid var(--border);display:flex;jus
 
 /* Slightly deepen the spine so the paper thickness reads clearly
    alongside the new page stack */
-.pub-mockup--stacked .pub-spine { width: calc(var(--mock-spine-w) + 2px); }
 
 /* On hover, fan the pages out a touch more — reinforces "there's
    more inside" as the piece lifts */
