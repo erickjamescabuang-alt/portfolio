@@ -355,8 +355,8 @@ footer{padding:2.5rem 3.5rem;border-top:1px solid var(--border);display:flex;jus
   --mock-tilt:          -2deg;        /* slight resting angle — under 10° per spec */
 
   /* ── Shadow depth ─────────────────────────────────── */
-  --mock-shadow-y:      18px;
-  --mock-shadow-blur:   40px;
+  --mock-shadow-y:      10px;
+  --mock-shadow-blur:   18px;         /* was 40px — large blur radii are expensive to rasterize on scroll */
 
   /* ── Paper colours (warm, matte, slightly cream) ──── */
   --paper-edge-top:     rgba(255,252,245,0.70);   /* lit top edge */
@@ -370,26 +370,23 @@ footer{padding:2.5rem 3.5rem;border-top:1px solid var(--border);display:flex;jus
                         );                        /* matte sheen — studio light catch */
   --shadow-color:       rgba(0,0,0,0.55);
 
-  /* ── Hover motion — exactly per spec ─────────────── */
+  /* ── Hover motion — simplified to plain 2D transforms.
+     rotateY() needed a perspective + preserve-3d context on every mockup,
+     which forced the browser to keep 7 separate 3D compositing contexts
+     alive — that was the main source of the scroll lag. A flat
+     translateY + scale gives nearly the same "lift" feel for a fraction
+     of the render cost. ── */
   --mock-hover-y:       -6px;
-  --mock-hover-ry:      3deg;
   --mock-hover-scale:   1.02;
   --mock-transition:    250ms ease;
 }
 
-/* ── Perspective container ──────────────────────────────────── */
+/* ── Mockup container ────────────────────────────────────────── */
 .pub-mockup {
-  perspective: 900px;
-  perspective-origin: 50% 45%;
   width: 100%;
   position: relative;
   flex-shrink: 0;
-}
-
-/* ── Resting tilt + hover motion (applied directly to .pub-mockup) ── */
-.pub-mockup {
   transform: rotate(var(--mock-tilt));
-  transform-style: preserve-3d;
   transition: transform var(--mock-transition);
   cursor: default;
 }
@@ -397,7 +394,6 @@ footer{padding:2.5rem 3.5rem;border-top:1px solid var(--border);display:flex;jus
   transform:
     rotate(var(--mock-tilt))
     translateY(var(--mock-hover-y))
-    rotateY(var(--mock-hover-ry))
     scale(var(--mock-hover-scale));
 }
 
@@ -416,15 +412,15 @@ footer{padding:2.5rem 3.5rem;border-top:1px solid var(--border);display:flex;jus
 }
 
 /* ── Left spine — paper thickness ─────────────────────────── */
+/* Previously faked with rotateY() inside the perspective context we just
+   removed; a flat offset strip reads the same at this scale for free. */
 .pub-spine {
   position: absolute;
   top: var(--mock-radius);
-  left: 0;
+  left: calc(-1 * var(--mock-spine-w));
   width: var(--mock-spine-w);
   bottom: var(--mock-radius);
   background: var(--paper-spine);
-  transform: translateX(-100%) rotateY(-90deg);
-  transform-origin: right center;
   border-radius: var(--mock-radius) 0 0 var(--mock-radius);
   z-index: 1;
   pointer-events: none;
@@ -436,7 +432,6 @@ footer{padding:2.5rem 3.5rem;border-top:1px solid var(--border);display:flex;jus
   z-index: 2;
   border-radius: var(--mock-radius);
   overflow: hidden;
-  isolation: isolate;             /* scope the sheen's mix-blend-mode to this box only */
   transform: translateZ(0);       /* promote to its own compositor layer — avoids repaint on scroll */
   /* Cast shadow: ambient + directional (warm studio above-left) */
   box-shadow:
@@ -450,13 +445,17 @@ footer{padding:2.5rem 3.5rem;border-top:1px solid var(--border);display:flex;jus
   width: 100%;
   height: auto;
   border-radius: var(--mock-radius);
-  /* Matte paper rendering — no screen-pixel sharpness */
   image-rendering: auto;
-  /* Slight warmth + contrast reduction: real printed paper is never pure sRGB */
-  filter: brightness(0.97) saturate(0.94) contrast(0.98);
+  /* Slight warmth — single filter pass instead of 3 chained (brightness+
+     saturate+contrast); one pass is noticeably cheaper for the browser
+     to compute and barely different visually. */
+  filter: brightness(0.96);
 }
 
 /* ── Matte sheen: studio light catch on paper surface ──────── */
+/* NOTE: previously used mix-blend-mode:overlay — blend modes need extra
+   compositing math against everything beneath them every frame. A plain
+   semi-transparent gradient gives nearly the same highlight for free. */
 .pub-sheen {
   position: absolute;
   inset: 0;
@@ -464,8 +463,7 @@ footer{padding:2.5rem 3.5rem;border-top:1px solid var(--border);display:flex;jus
   border-radius: var(--mock-radius);
   pointer-events: none;
   z-index: 3;
-  mix-blend-mode: overlay;
-  opacity: 0.7;
+  opacity: 0.55;
 }
 
 /* ── Top paper edge: thin lit strip ────────────────────────── */
@@ -583,8 +581,12 @@ footer{padding:2.5rem 3.5rem;border-top:1px solid var(--border);display:flex;jus
    ARCHIVE STRIP — full-width panel below the featured row
    ════════════════════════════════════════════════════ */
 .pub-archive-strip {
-  background: var(--navy-3);
+  position: relative;
+  background:
+    radial-gradient(ellipse 70% 100% at 0% 0%, rgba(184,150,90,.09), transparent 65%),
+    var(--navy-3);
   border: 1px solid var(--border);
+  border-left: 3px solid var(--gold);
   padding: 2rem 2.5rem;
   margin-bottom: 3rem;
   display: flex;
@@ -592,9 +594,52 @@ footer{padding:2.5rem 3.5rem;border-top:1px solid var(--border);display:flex;jus
   justify-content: space-between;
   gap: 2rem;
   flex-wrap: wrap;
-  transition: border-color .3s;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(0,0,0,.18);
+  transition: border-color .3s, transform .3s, box-shadow .3s, background .3s;
 }
-.pub-archive-strip:hover { border-color: var(--border-s); }
+.pub-archive-strip:hover {
+  border-color: var(--gold);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(0,0,0,.28), 0 0 0 1px rgba(184,150,90,.25);
+  background:
+    radial-gradient(ellipse 70% 100% at 0% 0%, rgba(184,150,90,.16), transparent 65%),
+    var(--navy);
+}
+.pub-archive-main {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex: 1 1 auto;
+  min-width: 14rem;
+}
+.pub-archive-icon {
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-s);
+  color: var(--gold);
+  background: rgba(184,150,90,.08);
+  transition: background .3s, transform .3s;
+}
+.pub-archive-icon svg { width: 1.3rem; height: 1.3rem; }
+.pub-archive-strip:hover .pub-archive-icon { background: var(--gold); color: var(--navy); transform: scale(1.06); }
+.pub-archive-copy { flex: 1 1 auto; min-width: 14rem; }
+.btn-gold-solid {
+  background: var(--gold);
+  color: var(--navy);
+  border-color: var(--gold);
+  font-weight: 700;
+  flex-shrink: 0;
+  padding: .75rem 1.6rem;
+}
+.pub-archive-strip:hover .btn-gold-solid { background: var(--cream); border-color: var(--cream); }
+.pub-archive-cta-arrow { width: .85rem; height: .85rem; transition: transform .3s; }
+.pub-archive-strip:hover .pub-archive-cta-arrow { transform: translateX(3px); }
 
 /* ════════════════════════════════════════════════════
    INDIGENEWS — newsletter mockups, NO resting tilt
